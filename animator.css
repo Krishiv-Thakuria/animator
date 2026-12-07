@@ -1,0 +1,404 @@
+/* All styling for the Animator app. Its code only attaches class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #3a3a5e; }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+/* The drawing menu and its delete button, in the header. */
+.library {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.drawing-select {
+  flex: 1;
+  min-width: 0;
+  max-width: 320px;
+  font-size: 14px;
+  padding: 6px 28px 6px 10px;
+}
+.icon-btn:disabled { opacity: 0.35; cursor: default; }
+.icon-btn:disabled:hover { background: #2a2a4a; }
+
+/* Menus share one look: the drawing menu and the palette menu. */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  background: #2a2a4a
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23d4c5a0' stroke-width='1.5'/%3E%3C/svg%3E")
+    no-repeat right 9px center;
+  color: #e8d8b0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 12px;
+  padding: 4px 24px 4px 8px;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+select:hover { background-color: #3a3a5e; }
+
+/* Keyboard focus, the same everywhere. */
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 2px solid #89ddff;
+  outline-offset: 2px;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* The line beneath the editor: an error, or a note that the code runs. */
+.status {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 14px;
+  border-top: 1px solid #3a3a5e;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.status-label {
+  flex-shrink: 0;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.status-message { min-width: 0; overflow-wrap: anywhere; }
+.status.ok { color: #6a7a8a; }
+.status.ok .status-label { color: #7fb894; }
+.status.error { background: #2a1320; color: #ffd9d9; }
+.status.error .status-label { color: #ff8a8a; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 10px;
+  flex-shrink: 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+  max-height: 34vh;
+  overflow-y: auto;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+/* The stage, which holds the canvas, above the dock of controls. */
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: #0a0a14;
+}
+.stage {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  container-type: size;
+}
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* A centred square that fits the (possibly non-square) stage. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+
+/* Why the canvas is empty, when the code has an error. */
+.stage-note {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  max-width: min(80%, 460px);
+  padding: 10px 16px;
+  border: 1px solid #5a2a3a;
+  border-radius: 6px;
+  background: #1c0f18;
+  color: #ffd9d9;
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* ── The dock: playback, sliders, and the studio ────────────────────────── */
+
+.dock {
+  flex-shrink: 0;
+  border-top: 1px solid #3a3a5e;
+  background: #111124;
+}
+.dock-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 8px 14px;
+}
+.dock-row + .dock-row { border-top: 1px solid #23233f; }
+.dock-row.studio { background: #0d0d1c; }
+
+/* The sliders and the studio share one grid, so that their cells line up in
+   columns: two across in a pane of ordinary width, more in a wide one. */
+.dock-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 10px 28px;
+}
+.cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+/* A toggle at the end of a cell: all the same width, so the sliders before them
+   end in line. */
+.cell > .text-btn { width: 62px; margin-left: auto; text-align: center; }
+
+.button-group { display: flex; gap: 6px; }
+
+/* A button with a text label. `on` marks the one that is in effect. */
+.text-btn {
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1;
+  padding: 6px 10px;
+  white-space: nowrap;
+}
+.text-btn:hover { background: #3a3a5e; }
+.text-btn.on {
+  background: #3d3d7a;
+  border-color: #8a8aca;
+  color: #fff6dc;
+}
+
+/* A labelled control: its name, the control, and its value. */
+.control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.control-label {
+  width: 64px;
+  flex-shrink: 0;
+  color: #8a8aca;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.control-value,
+.readout {
+  color: #e8d8b0;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.control-value { width: 5ch; flex-shrink: 0; }
+.readout { min-width: 13ch; text-align: right; white-space: nowrap; }
+
+/* Sliders: a thin track and a round thumb, the same in every browser. */
+input[type="range"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 120px;
+  height: 18px;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 2px;
+  background: #3a3a5e;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 13px;
+  height: 13px;
+  margin-top: -5px;
+  border: none;
+  border-radius: 50%;
+  background: #d4c5a0;
+}
+input[type="range"]::-moz-range-track {
+  height: 3px;
+  border-radius: 2px;
+  background: #3a3a5e;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border: none;
+  border-radius: 50%;
+  background: #d4c5a0;
+}
+input[type="range"]:hover::-webkit-slider-thumb { background: #fff6dc; }
+input[type="range"]:hover::-moz-range-thumb { background: #fff6dc; }
+/* A slider and the timeline take whatever width is left over, so the dock fills
+   its pane at any size. */
+.slider-control { flex: 1; }
+.slider-control input[type="range"] { flex: 1; min-width: 48px; width: auto; }
+input[type="range"].timeline { flex: 1; min-width: 120px; width: auto; }
+
+/* The palette's menu and gradient share the cell's width with the Glow toggle. */
+.palette-control { flex: 1; }
+
+.palette-strip {
+  flex: 1;
+  min-width: 24px;
+  max-width: 120px;
+  height: 14px;
+  border-radius: 3px;
+  border: 1px solid #3a3a5e;
+}
+.color-picker {
+  width: 24px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+}
+.color-picker::-webkit-color-swatch-wrapper { padding: 2px; }
+.color-picker::-webkit-color-swatch { border: none; border-radius: 2px; }
+.color-picker::-moz-color-swatch { border: none; border-radius: 2px; }
